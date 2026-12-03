@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 550" width="880" height="550" role="img" style="font:13px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>A bank statement and the firm&#x27;s trust books enter run_first_slice, which ingests, verifies, records a refusal to act, and reports; every stage appends to a hash-chained run record, and a stage that cannot proceed halts the run.</title>
+<rect x="0.5" y="50.5" width="187" height="97" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="14" y="77" fill="#1f2328" font-size="15" font-weight="600">Bank statement</text>
+<text x="14" y="97" fill="#656d76" font-size="13">CSV or PDF, exactly one:</text>
+<text x="14" y="115" fill="#656d76" font-size="13">its period, balances</text>
+<text x="14" y="133" fill="#656d76" font-size="13">and every line</text>
+<rect x="0.5" y="156.5" width="187" height="97" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="14" y="183" fill="#1f2328" font-size="15" font-weight="600">Trust books</text>
+<text x="14" y="203" fill="#656d76" font-size="13">the firm's interchange</text>
+<text x="14" y="221" fill="#656d76" font-size="13">CSV: journal balance</text>
+<text x="14" y="239" fill="#656d76" font-size="13">and per-client ledgers</text>
+<polyline points="188,99 218,99" fill="none" stroke="#0969da" stroke-width="1.5"/>
+<polygon points="224,99 217,102.5 217,95.5" fill="#0969da"/>
+<polyline points="188,205 206,205 206,99" fill="none" stroke="#0969da" stroke-width="1.5"/>
+<rect x="224.75" y="0.75" width="406.5" height="442.5" rx="6" fill="none" stroke="#656d76" stroke-width="1.5"/>
+<text x="250" y="27" fill="#1f2328" font-size="15" font-weight="600">run_first_slice: one call, read-only</text>
+<text x="250" y="47" fill="#656d76" font-size="13">each stage appends to the run record</text>
+<rect x="250.5" y="62.5" width="355" height="73" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="264" y="86" fill="#1f2328" font-size="15" font-weight="600">Ingest</text>
+<text x="336" y="86" fill="#656d76" font-size="13">hostile documents in, proven values out</text>
+<text x="264" y="105" fill="#656d76" style="font:13px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" xml:space="preserve">parse_bank_csv / parse_bank_pdf</text>
+<text x="264" y="122" fill="#656d76" style="font:13px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" xml:space="preserve">parse_trust_books</text>
+<polyline points="282,136 282,144" fill="none" stroke="#0969da" stroke-width="1.5"/>
+<polygon points="282,150 278.5,143 285.5,143" fill="#0969da"/>
+<rect x="250.5" y="150.5" width="355" height="73" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="264" y="174" fill="#1f2328" font-size="15" font-weight="600">Verify</text>
+<text x="336" y="174" fill="#656d76" font-size="13">three balances agree to the cent</text>
+<text x="264" y="193" fill="#656d76" style="font:13px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" xml:space="preserve">reconcile</text>
+<text x="264" y="210" fill="#656d76" style="font:13px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" xml:space="preserve">find_stale_client_funds</text>
+<polyline points="282,224 282,232" fill="none" stroke="#0969da" stroke-width="1.5"/>
+<polygon points="282,238 278.5,231 285.5,231" fill="#0969da"/>
+<rect x="250.5" y="238.5" width="355" height="73" rx="6" fill="none" stroke="#d0d7de" stroke-dasharray="5 4"/>
+<text x="264" y="262" fill="#656d76" font-size="15" font-weight="600">Act</text>
+<text x="336" y="262" fill="#656d76" font-size="13">not built: act/ is an empty package</text>
+<text x="264" y="281" fill="#656d76" font-size="13">the run records intent "none"</text>
+<text x="264" y="298" fill="#656d76" font-size="13">and takes no external action</text>
+<polyline points="282,312 282,320" fill="none" stroke="#0969da" stroke-width="1.5"/>
+<polygon points="282,326 278.5,319 285.5,319" fill="#0969da"/>
+<rect x="250.5" y="326.5" width="355" height="73" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="264" y="350" fill="#1f2328" font-size="15" font-weight="600">Report</text>
+<text x="336" y="350" fill="#656d76" font-size="13">Markdown a client can read</text>
+<text x="264" y="369" fill="#656d76" style="font:13px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" xml:space="preserve">render_three_way_report</text>
+<text x="264" y="386" fill="#656d76" font-size="13">its SHA-256 digest is stored, not the text</text>
+<text x="250" y="424" fill="#656d76" font-size="13">a discrepancy still completes the run</text>
+<rect x="668.5" y="0.5" width="211" height="169" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="682" y="27" fill="#1f2328" font-size="15" font-weight="600">Run record</text>
+<text x="682" y="47" fill="#656d76" font-size="13">SQLite, append-only,</text>
+<text x="682" y="65" fill="#656d76" font-size="13">each event hash-chained</text>
+<text x="682" y="83" fill="#656d76" font-size="13">to the one before it;</text>
+<text x="682" y="101" fill="#656d76" font-size="13">a halt is recorded too;</text>
+<text x="682" y="119" fill="#656d76" font-size="13">reopened cold after a</text>
+<text x="682" y="137" fill="#656d76" font-size="13">completed run, re-verified</text>
+<polyline points="632,85 662,85" fill="none" stroke="#656d76" stroke-width="1.5"/>
+<polygon points="668,85 661,88.5 661,81.5" fill="#656d76"/>
+<rect x="668.5" y="313.5" width="211" height="99" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="682" y="340" fill="#1f2328" font-size="15" font-weight="600">The report</text>
+<text x="682" y="360" fill="#656d76" font-size="13">balanced, or every finding</text>
+<text x="682" y="378" fill="#656d76" font-size="13">with its evidence, plus the</text>
+<text x="682" y="396" fill="#656d76" font-size="13">stale-funds review</text>
+<polyline points="606,363 662,363" fill="none" stroke="#0969da" stroke-width="1.5"/>
+<polygon points="668,363 661,366.5 661,359.5" fill="#0969da"/>
+<polyline points="428,444 428,462" fill="none" stroke="#9a6700" stroke-width="1.5"/>
+<polygon points="428,468 424.5,461 431.5,461" fill="#9a6700"/>
+<rect x="224.5" y="468.5" width="407" height="81" rx="6" fill="#f6f8fa" stroke="#9a6700"/>
+<text x="238" y="495" fill="#1f2328" font-size="15" font-weight="600">A stage that cannot proceed</text>
+<text x="238" y="515" fill="#1f2328" font-size="13">halts the run with a client-readable reason, written to</text>
+<text x="238" y="533" fill="#1f2328" font-size="13">the record; the caller gets SliceError with the same words</text>
+</svg>

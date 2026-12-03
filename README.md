@@ -16,6 +16,11 @@ intent will be a typed, recorded proposal that a person approves elsewhere,
 and creed 8 binds it from the first line: no intent becomes an external
 write without an idempotency key committed to the run record first.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/first-slice-dark.svg">
+  <img alt="Diagram of the First Slice. Two inputs on the left: a bank statement, CSV or PDF and exactly one, with its period, opening and closing balance and every line; and the firm's trust books, an interchange CSV with the journal balance and per-client ledgers. Both enter run_first_slice, one read-only call with four stages in order. Ingest: parse_bank_csv or parse_bank_pdf, and parse_trust_books. Verify: reconcile, which checks that the three balances agree to the cent or produces findings, and find_stale_client_funds. Act, drawn dashed because it is not built: act/ is an empty package, and the run records intent none and takes no external action. Report: render_three_way_report writes Markdown a client can read, and the record keeps its SHA-256 digest, not the text. Every stage appends to the run record on the right: SQLite, append-only, each event hash-chained to the one before it, halts recorded too, reopened cold after a completed run and the chain re-verified. The report leaves the last stage: balanced, or every finding with its evidence, plus the stale-funds review. Below: a stage that cannot proceed halts the run with a client-readable reason written to the record, and the caller gets SliceError with the same words. A discrepancy still completes the run." src="docs/img/first-slice-light.svg" width="880">
+</picture>
+
 ## Run it
 
     uv sync
@@ -23,6 +28,7 @@ write without an idempotency key committed to the run record first.
     uv run ruff check . && uv run ruff format --check .
     uv run python tools/check_money_paths.py   # the float ban, enforced by AST
     uv run pyright                             # strict, zero errors
+    uv run python docs/img/figures.py --check  # the README figure matches its generator
 
 Python 3.13. Every dependency is pinned in `uv.lock` and justified in
 `DEPENDENCIES.md`. The fixtures under `tests/fixtures` are fictional bank
@@ -81,6 +87,7 @@ this engine is the reusable core its first client systems will be built on.
       record/      the append-only, hash-chained run record
       report/      client-readable artifacts from the record
     tools/         build gates, including the float ban
+    docs/img/      the README figure, both themes written by figures.py
     tests/         the executable spec
 
 ## Gates

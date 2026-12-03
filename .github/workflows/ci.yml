@@ -33,3 +33,5 @@ jobs:
         run: uv run pyright
       - name: pytest
         run: uv run pytest
+      - name: figure matches its generator
+        run: uv run python docs/img/figures.py --check
