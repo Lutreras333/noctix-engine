@@ -2,9 +2,9 @@
 
 [![ci](https://github.com/Lutreras333/noctix-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Lutreras333/noctix-engine/actions/workflows/ci.yml)
 
-The reusable core of every NOCTIX client system: documents arrive → data gets
-verified → actions are proposed → a record is kept → a human-readable report
-goes out. The First Slice is built to run read-only against a firm's own
+The reusable core for NOCTIX client systems (NOCTIX is pre-launch; nothing
+here has run for a client yet): documents arrive → data gets verified →
+actions are proposed → a record is kept → a human-readable report goes out. The First Slice is built to run read-only against a firm's own
 exports and prove, to the cent, what the books say. This repository ships
 the engine and its fictional fixtures; no client data is in it.
 
@@ -34,9 +34,10 @@ reconciliation for law firms (bank statement, firm trust journal, sum of
 client ledgers, to the cent, as Florida Rule 5-1.2 requires), with
 hostile-document ingest for CSV and PDF statements, stale-funds leakage
 review, a hash-chained run record, and a client-readable report. `act/`
-is declared and dormant. The production billing system NOCTIX runs today
-lives in a separate repository; this engine is the reusable core for the
-clients that follow it.
+is declared and dormant. The production billing system I built and operate for an air-cargo company
+lives in a separate, private repository (case study:
+github.com/Lutreras333/wwcargo-billing-platform); NOCTIX is pre-launch, and
+this engine is the reusable core its first client systems will be built on.
 
 ## The creed
 
