@@ -88,9 +88,9 @@ this engine is the reusable core its first client systems will be built on.
 The gates, in order: `ruff check` and `ruff format --check`,
 `python tools/check_money_paths.py`, `pyright` (strict, zero errors),
 `pytest`. CI runs them on every push. Red means stop and look, never rerun
-to green: two early public runs were red (one pinned an action tag that did
-not resolve, one shifted a fixture line under a pinned assertion) and each
-was fixed in the commit that followed.
+to green. Two early public runs were red: one pinned an action tag that did
+not resolve, one shifted a fixture line under a pinned assertion. Each was
+fixed in the commit that followed.
 
 I read every change to `money.py`, `verify/` and `act/` and can walk through
 them line by line. This repository has no pull requests, so that review
@@ -100,8 +100,8 @@ leaves no trace here; the rule is mine, and so is the answer if it fails.
 
 Built in August 2026 with Claude Code agents, and the commit messages say so.
 The creed and the gates came out of a research pass I ran with those agents
-and adopted. Agents wrote the five modules in parallel to that creed, and
-twenty-one reviewer agents then attacked the money paths; each finding went
+and adopted. Agents wrote the five modules in parallel to that creed.
+Twenty-one reviewer agents then attacked the money paths. Each finding went
 to a second agent told to refute it, and the nine that survived were fixed.
 I decide what ships and I answer for it. Ask me about `money.py` or the
 record chain line by line.
