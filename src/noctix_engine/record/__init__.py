@@ -3,8 +3,10 @@
 Creed #9: every report claim resolves to a timestamped record a stranger
 can reperform. This module is that record — SQLite, with an append-only
 events table (no UPDATE or DELETE ever touches it) where each event is
-hash-chained to the previous one, so any after-the-fact edit breaks the
-chain visibly. The runs table is the mutable index beside it: status,
+hash-chained to the previous one, so any after-the-fact edit changes the
+digests. The chain is unkeyed SHA-256 and its head lives in the same file,
+so it catches accidents and casual edits, not an editor who rewrites the
+whole file and its head together; that threat needs an external anchor. The runs table is the mutable index beside it: status,
 timestamps, and the chain-head commitment.
 
 Three properties make the chain worth an auditor's trust:

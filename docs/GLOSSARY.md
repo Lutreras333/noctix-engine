@@ -23,8 +23,8 @@ the other way around.
   proof surface (creed #9).
 - **slice** — the First Slice: the read-only proof run; also the
   orchestrator module that performs it.
-- **intent** — a typed, recorded proposal to act externally. In the
-  First Slice, intents are declared and never executed.
+- **intent** — a typed, recorded proposal to act externally. No intent
+  type exists yet; `act/` is an empty package in the First Slice.
 - **interchange format** — the documented NOCTIX CSV shapes that client
   exports are transformed into during onboarding (see ADR-001).
 - **leakage** — money or work sitting where it shouldn't: stale client

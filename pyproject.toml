@@ -1,7 +1,7 @@
 [project]
 name = "noctix-engine"
 version = "0.1.0"
-description = "The NOCTIX engine: ingest, verify, act, record, report — unattended back-office automation with verification before money moves"
+description = "The NOCTIX engine: ingest, verify, record, report. The read-only First Slice of an unattended back-office engine; the action layer is not written yet."
 requires-python = ">=3.13"
 # Every dependency is a loan the client inherits at handover.
 # Justifications live in DEPENDENCIES.md; exact pins live in uv.lock.

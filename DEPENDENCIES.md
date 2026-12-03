@@ -5,8 +5,10 @@ entry carries a written justification and an exact pin (see `uv.lock`).
 
 ## Runtime
 
-- **pydantic** — strict-mode parsing at every trust boundary (bank rows,
-  export cells, API payloads, config). Writing an equivalent validation
+- **pydantic** — strict-mode parsing at the bank-statement CSV boundary
+  today (the other doors parse by hand); it stays because every future
+  client boundary (export cells, API payloads, config) gets the same
+  treatment. Writing an equivalent validation
   layer with its error reporting is months, not an afternoon, and its
   ubiquity means any successor engineer already reads it.
 - **pdfplumber** — extraction of text and tables from bank-statement PDFs.
