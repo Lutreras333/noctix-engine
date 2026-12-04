@@ -57,6 +57,8 @@ As of 2026-07-31.
 **BALANCED.** All three balances agree to the cent as of 2026-07-31.
 
 ## Leakage review
+
+The stale-funds review ran and flagged no client balances.
 ```
 
 ## Status
@@ -124,9 +126,9 @@ to green. Two early public runs were red: one pinned an action tag that did
 not resolve, one shifted a fixture line under a pinned assertion. Each was
 fixed in the commit that followed.
 
-I read every change to `money.py`, `verify/` and `act/` and can walk through
-them line by line. This repository has no pull requests, so that review
-leaves no trace here; the rule is mine, and so is the answer if it fails.
+The review rule is mine: I read every change to `money.py`, `verify/` and
+`act/` before it lands. This repository has no pull requests, so that review
+leaves no trace here.
 
 ## How this was built
 
