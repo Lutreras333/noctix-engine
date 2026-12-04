@@ -1,6 +1,6 @@
 """The append-only run record: the engine's proof of what it did.
 
-Creed #9: every report claim resolves to a timestamped record a stranger
+Rule 9: every report claim resolves to a timestamped record a stranger
 can reperform. This module is that record: SQLite, with an append-only
 events table (no UPDATE or DELETE ever touches it) where each event is
 hash-chained to the previous one, so any after-the-fact edit changes the
@@ -16,7 +16,7 @@ Three properties make the chain useful to an auditor:
   sequence number, so one run's events cannot be relabeled as another's
   and a renumbered tail cannot verify.
 - Every append also commits the current chain head and event count to
-  the run's row, so a truncated chain — even truncated to nothing —
+  the run's row, so a truncated chain (even truncated to nothing)
   fails verification instead of passing vacuously.
 - verify_chain() recomputes everything from raw rows; asking about a
   run that does not exist is a caller error (RecordError), never True.
@@ -103,7 +103,7 @@ def _chain_digest(
 class RunHandle:
     """An open run accepting events. Use as a context manager: an
     unhandled exception closes the run as 'halted' with the reason
-    recorded — a halt is a product outcome, never a silent death."""
+    recorded; a halt is a product outcome, never a silent death."""
 
     def __init__(self, connection: sqlite3.Connection, run_id: str) -> None:
         self._connection = connection
@@ -219,7 +219,7 @@ class RunRecord:
         False means the chain does not hold: an edited event, a truncated
         or emptied chain, a renumbered tail, or events relabeled from
         another run. Asking about a run this record never held is a
-        caller error, not a verification result — that raises RecordError.
+        caller error, not a verification result; that raises RecordError.
         """
         row = self._connection.execute(
             "SELECT head_digest, event_count FROM runs WHERE run_id = ?",

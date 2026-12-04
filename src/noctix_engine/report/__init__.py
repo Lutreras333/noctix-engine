@@ -1,7 +1,7 @@
 """Report: renders verified results into the documents humans read.
 
 The renderer re-derives every citation against the documents it is
-handed (its honesty gate) — a number it cannot re-derive is a number
+handed (its honesty gate); a number it cannot re-derive is a number
 it refuses to print.
 """
 

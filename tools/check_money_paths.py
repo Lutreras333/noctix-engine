@@ -1,9 +1,9 @@
-"""The float ban, enforced mechanically (creed #4).
+"""The float ban, enforced mechanically (rule 4).
 
 Walks the AST of every module under the money-path namespaces and fails
 the build if it finds float literals, float() calls, round() calls, bare
 `/` division, or a float type annotation. The ban is a build gate, not a
-convention — conventions erode, gates don't.
+convention: conventions erode, gates don't.
 
 Usage: python tools/check_money_paths.py
 Exit 0 clean; exit 1 with file:line findings otherwise.
@@ -41,14 +41,14 @@ def violations_in(path: Path) -> list[tuple[int, str]]:
     for node in ast.walk(tree):
         match node:
             case ast.Constant(value=float()):
-                found.append((node.lineno, "float literal — use Decimal via Money"))
+                found.append((node.lineno, "float literal: use Decimal via Money"))
             case ast.Call(func=ast.Name(id="float")):
                 found.append((node.lineno, "float() call"))
             case ast.Call(func=ast.Name(id="round")):
-                found.append((node.lineno, "round() call — quantize via Money policy"))
+                found.append((node.lineno, "round() call: quantize via Money policy"))
             case ast.BinOp(op=ast.Div()):
                 found.append(
-                    (node.lineno, "bare / division — integer or Decimal math only")
+                    (node.lineno, "bare / division: integer or Decimal math only")
                 )
             case ast.Name(id="float", ctx=ast.Load()) if not isinstance(node, ast.Call):
                 found.append((node.lineno, "float type reference"))

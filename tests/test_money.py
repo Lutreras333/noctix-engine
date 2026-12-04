@@ -1,5 +1,5 @@
-"""The executable spec for Money (creed #10): the money math is the heart,
-so it gets the SQLite treatment — every documented behavior pinned by an
+"""The executable spec for Money (rule 10): the money math is the heart,
+so it gets the SQLite treatment: every documented behavior pinned by an
 example, every refusal pinned by an error test, and Hypothesis sweeping
 the space no example table can cover.
 
@@ -23,10 +23,10 @@ from noctix_engine.money import Money, MoneyError, total
 
 # Hypothesis properties run with the per-example deadline disabled: the
 # deadline measures wall-clock, and wall-clock flakes on shared machines.
-# Creed #10 tolerates zero flakes, so time never decides a verdict here.
+# Rule 10 tolerates zero flakes, so time never decides a verdict here.
 NO_DEADLINE = settings(deadline=None)
 
-# Cent amounts spanning ±$10,000,000.00 — wider than any ledger this
+# Cent amounts spanning ±$10,000,000.00, wider than any ledger this
 # engine will meet, negatives included, per the spec for these properties.
 cent_amounts = st.integers(min_value=-(10**9), max_value=10**9)
 monies = st.builds(Money.from_cents, cent_amounts)
@@ -35,7 +35,7 @@ monies = st.builds(Money.from_cents, cent_amounts)
 @st.composite
 def weight_tuples(draw: st.DrawFn) -> tuple[int, ...]:
     """Non-degenerate allocation weights: zeros are allowed, but at least
-    one entry is strictly positive — exactly the domain `allocate`
+    one entry is strictly positive, exactly the domain `allocate`
     accepts. Single-element tuples occur, so the degenerate-looking
     "split one way" case is swept too."""
     weights = draw(st.lists(st.integers(min_value=0, max_value=9_999), max_size=7))
@@ -76,7 +76,7 @@ def test_parse_refuses_empty(raw: str) -> None:
 @pytest.mark.parametrize("raw", ["abc", "$", "()", "12.3.4", "1 200", "USD 5.00"])
 def test_parse_refuses_garbage(raw: str) -> None:
     # The offending text is preserved in the message: the run record must
-    # show a human exactly what refused to parse (creed #6).
+    # show a human exactly what refused to parse (rule 6).
     with pytest.raises(MoneyError, match="unparseable"):
         Money.parse(raw)
 
@@ -93,7 +93,7 @@ def test_parse_rejects_unicode_minus(raw: str) -> None:
 @pytest.mark.parametrize("raw", ["--5.00", "(-5.00)", "-$-45.00", "(--5.00)"])
 def test_parse_refuses_double_negation(raw: str) -> None:
     # '--5.00' and '(-5.00)' have no honest reading; guessing a sign on a
-    # trust ledger is exactly what creed #6 forbids.
+    # trust ledger is exactly what rule 6 forbids.
     with pytest.raises(MoneyError, match="negated more than once"):
         Money.parse(raw)
 
@@ -133,7 +133,7 @@ def test_from_cents_covers_and_refuses_around_the_engine_maximum() -> None:
         Money.from_cents(100_000_000_000_000)
     with pytest.raises(MoneyError, match="engine maximum"):
         # Wide enough that Decimal's context would silently round it
-        # before __post_init__ could notice — refused at the door instead.
+        # before __post_init__ could notice; refused at the door instead.
         Money.from_cents(10**30)
 
 
@@ -206,7 +206,7 @@ def test_zero() -> None:
 
 def test_addition_is_exact_where_float_famously_is_not() -> None:
     # 0.1 + 0.2 != 0.3 is THE float bug. Decimal-in-a-frozen-type exists
-    # so this assertion holds to the cent, every time (creed #4).
+    # so this assertion holds to the cent, every time (rule 4).
     assert Money.parse("0.10") + Money.parse("0.20") == Money.parse("0.30")
 
 
@@ -221,7 +221,7 @@ def test_currency_mismatch_refused_on_every_operator(
 ) -> None:
     # v1 speaks USD only, so a second currency cannot be built through the
     # front door yet. Widening the allowlist for this test exercises the
-    # real guard on the real constructor path — no back-door objects.
+    # real guard on the real constructor path; no back-door objects.
     monkeypatch.setattr(
         noctix_engine.money, "_SUPPORTED_CURRENCIES", frozenset({"USD", "EUR"})
     )
@@ -241,7 +241,7 @@ def test_money_is_a_hashable_value() -> None:
     constructed = Money.from_cents(1234)
     assert parsed == constructed
     assert hash(parsed) == hash(constructed)
-    # Usable as a dict key or set member — reconciliation matches on it.
+    # Usable as a dict key or set member; reconciliation matches on it.
     assert len({parsed, constructed}) == 1
 
 
@@ -256,7 +256,7 @@ def test_money_is_frozen() -> None:
 
 def test_allocate_largest_remainder_with_index_tie_break() -> None:
     # $1.00 three ways: the leftover cent goes to the earliest of the
-    # tied largest remainders — deterministic by construction, not luck.
+    # tied largest remainders: deterministic by construction, not luck.
     assert Money.from_cents(100).allocate((1, 1, 1)) == (
         Money.from_cents(34),
         Money.from_cents(33),
@@ -319,8 +319,8 @@ def test_allocation_conserves_every_cent(
 @NO_DEADLINE
 @given(money=monies, weights=weight_tuples())
 def test_allocation_is_deterministic(money: Money, weights: tuple[int, ...]) -> None:
-    # Same inputs, same split — a reperformed run must reproduce the
-    # ledger exactly (creed #9).
+    # Same inputs, same split: a reperformed run must reproduce the
+    # ledger exactly (rule 9).
     assert money.allocate(weights) == money.allocate(weights)
 
 

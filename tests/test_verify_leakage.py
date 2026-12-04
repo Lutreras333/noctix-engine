@@ -1,6 +1,6 @@
-"""Executable spec for stale-client-funds leakage detection (creed #10).
+"""Executable spec for stale-client-funds leakage detection (rule 10).
 
-Dates are all fixed constants — staleness is arithmetic on the given
+Dates are all fixed constants; staleness is arithmetic on the given
 `as_of`, never on the wall clock, so these tests are immune to the
 calendar they run on.
 """

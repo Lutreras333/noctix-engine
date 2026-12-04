@@ -1,4 +1,4 @@
-"""Executable spec for the three-way reconciliation (creed #10).
+"""Executable spec for the three-way reconciliation (rule 10).
 
 Every scenario is constructed, never sampled from real client data:
 the point of each test is a books-versus-bank story a reader can hold
@@ -126,7 +126,7 @@ def test_balanced_books_return_three_way_balanced() -> None:
 
 
 def test_balanced_result_ignores_negative_ledger() -> None:
-    # Balanced iff the three totals agree to the cent — that is the
+    # Balanced iff the three totals agree to the cent; that is the
     # whole of the balance test. A negative ledger inside otherwise
     # agreeing totals is itemized only on the discrepancy path; this
     # test pins that boundary of the contract.
@@ -247,7 +247,7 @@ def test_negative_client_ledger_is_itemized_on_discrepancy() -> None:
 
 def test_duplicate_amounts_match_as_a_multiset() -> None:
     # Two identical $100.00 deposits at the bank against one in the
-    # books must flag exactly one — a single books entry can never
+    # books must flag exactly one; a single books entry can never
     # explain two bank lines.
     ledgers = (ClientLedger(client="Alvarez", entries=(_entry("100.00"),)),)
     statement = _statement(
@@ -304,8 +304,8 @@ _AMOUNT_CENTS = st.integers(min_value=-500_000, max_value=500_000).filter(
 def _consistent_pair(draw: st.DrawFn) -> tuple[BankStatement, TrustBooks]:
     """A random books/statement pair built to agree by construction.
 
-    The statement is derived FROM the books — one bank line per ledger
-    entry, closing balance equal to their sum — so the pair is
+    The statement is derived FROM the books (one bank line per ledger
+    entry, closing balance equal to their sum), so the pair is
     internally consistent no matter what amounts Hypothesis draws.
     """
     period_start = date(2026, 1, 1)

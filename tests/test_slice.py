@@ -1,7 +1,7 @@
-"""End-to-end executable spec for the First Slice orchestrator (creed #10).
+"""End-to-end executable spec for the First Slice orchestrator (rule 10).
 
-These tests run the whole engine — real fixture files in, a real
-SQLite record on disk, a rendered report out — and then reperform the
+These tests run the whole engine (real fixture files in, a real
+SQLite record on disk, a rendered report out) and then reperform the
 record like an auditor would: statuses read straight from the runs
 table, digests recomputed from genesis, the report hashed against the
 digest the run committed.
@@ -9,8 +9,8 @@ digest the run committed.
 The three endings under test, and what each means:
 
 - Balanced: the good ending, run completed.
-- Discrepancy: ALSO a completed run — a reconciliation that surfaces
-  findings with evidence is the product working (creed #6/#9), not an
+- Discrepancy: ALSO a completed run; a reconciliation that surfaces
+  findings with evidence is the product working (rules 6 and 9), not an
   error.
 - A genuinely broken document: the run halts, the halt is recorded
   with the original reason, and SliceError carries the same words.
@@ -33,7 +33,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def _the_only_run(record_path: Path) -> tuple[str, str]:
-    """Read (run_id, status) straight from the runs table — the auditor
+    """Read (run_id, status) straight from the runs table; the auditor
     does not go through our API to learn what the record says."""
     connection = sqlite3.connect(record_path)
     try:
@@ -189,7 +189,7 @@ def test_discrepancy_is_a_completed_run_whose_report_shows_findings(
 
 def test_pdf_bank_source_runs_the_slice_end_to_end(tmp_path: Path) -> None:
     # The PDF fixture tells a different bank story than these books, so
-    # the run completes with a discrepancy — which is exactly the point:
+    # the run completes with a discrepancy, which is exactly the point:
     # the door works, the comparison runs, the record verifies. The
     # label is the one the PDF itself names; the PDF door refuses any
     # other.

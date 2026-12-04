@@ -1,20 +1,17 @@
-# NOCTIX ENGINE
+# NOCTIX Engine
 
 [![ci](https://github.com/Lutreras333/noctix-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Lutreras333/noctix-engine/actions/workflows/ci.yml)
 
-The reusable core for NOCTIX client systems (NOCTIX is pre-launch; nothing
-here has run for a client yet): documents arrive → data gets verified →
-a record is kept → a human-readable report goes out. The First Slice is
-built to run read-only against a firm's own exports and prove, to the cent,
-what the books say. This repository ships the engine and its fictional
-fixtures; no client data is in it.
+A read-only reconciliation engine in Python 3.13. Its first slice is a
+three-way trust-account reconciliation for law firms: bank statement, firm
+trust journal and client ledgers, ingested from CSV and PDF and matched to
+the cent. NOCTIX is my pre-launch studio: nothing here has run for a client,
+and every fixture is fictional.
 
 Nothing in this engine can move money. There is no disbursement code, no
 signatory capability, and no write path to any ledger. `act/` is an empty
-package today: no intent type exists yet. When that layer is written, an
-intent will be a typed, recorded proposal that a person approves elsewhere,
-and creed 8 binds it from the first line: no intent becomes an external
-write without an idempotency key committed to the run record first.
+package today. When it is written, rule 8 will require an idempotency key
+committed to the run record before any external write.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/first-slice-dark.svg">
@@ -34,6 +31,34 @@ Python 3.13. Every dependency is pinned in `uv.lock` and justified in
 `DEPENDENCIES.md`. The fixtures under `tests/fixtures` are fictional bank
 statements and trust books, labeled as such inside the files.
 
+## What it prints
+
+The balanced case from the fictional fixtures; the discrepancy case prints
+every finding with its evidence.
+
+```
+# Three-way trust reconciliation: IOLTA ****1234
+
+As of 2026-07-31.
+
+## Documents read
+
+- Bank statement, IOLTA ****1234, period 2026-07-01 to 2026-07-31: 4 transactions, opening balance $80,000.00, closing balance $87,421.50.
+- Firm trust books as of 2026-07-31: journal balance $87,421.50; 3 client ledgers, 6 entries.
+
+## The three balances
+
+| Balance | Amount |
+| --- | ---: |
+| Bank closing balance | $87,421.50 |
+| Firm trust journal | $87,421.50 |
+| Sum of client ledgers | $87,421.50 |
+
+**BALANCED.** All three balances agree to the cent as of 2026-07-31.
+
+## Leakage review
+```
+
 ## Status
 
 The First Slice is complete: a read-only three-way trust-account
@@ -47,7 +72,7 @@ lives in a separate, private repository (case study:
 NOCTIX is pre-launch, and
 this engine is the reusable core its first client systems will be built on.
 
-## The creed
+## Design rules
 
 1. Write for the client's next engineer; the interpreter is the second reader.
 2. Simple means unentangled, not short: a money path reads top-to-bottom in
@@ -105,13 +130,13 @@ leaves no trace here; the rule is mine, and so is the answer if it fails.
 
 ## How this was built
 
-Built in August 2026 with Claude Code agents, and the commit messages say so.
-The creed and the gates came out of a research pass I ran with those agents
-and adopted. Agents wrote the five modules in parallel to that creed.
-Twenty-one reviewer agents then attacked the money paths. Each finding went
-to a second agent told to refute it, and the nine that survived were fixed.
-I decide what ships and I answer for it. Ask me about `money.py` or the
-record chain line by line.
+Built in August 2026 with Claude Code, and the commit messages say so. The
+rules and the gates came out of a research pass I ran and adopted, and
+agents wrote the five modules to them. A review pass by further agents
+raised findings, each was challenged by a second agent, and commit 08235c6
+fixes the nine that survived. I decide what ships and I answer for it. I
+read every change to money.py, verify/ and act/ and can walk through them,
+including the Money type and the record's hash chain.
 
 ## License
 

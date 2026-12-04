@@ -1,10 +1,10 @@
 """The engine's shared value types: frozen, exact, and boring on purpose.
 
 Everything here is an immutable value produced by a boundary parser
-(creed #5). Verification computes over these; nothing downstream ever
+(rule 5). Verification computes over these; nothing downstream ever
 re-parses a document or re-derives a number a parser already proved.
 
-Dates are `datetime.date` — trust accounting is a calendar-day world.
+Dates are `datetime.date`: trust accounting is a calendar-day world.
 Timestamps appear only in the run record, which owns real time.
 """
 
@@ -25,7 +25,7 @@ class BankTransaction:
 
     posted: date
     description: str
-    amount: Money  # deposits positive, disbursements negative — parser's contract
+    amount: Money  # deposits positive, disbursements negative: parser's contract
     source_line: int  # where in the document this came from; every claim traceable
 
 
@@ -38,7 +38,7 @@ class BankStatement:
     document problem to put in front of a human, not an input.
     """
 
-    account_label: str  # e.g. "IOLTA ****1234" — never a full account number
+    account_label: str  # e.g. "IOLTA ****1234", never a full account number
     period_start: date
     period_end: date
     opening_balance: Money
@@ -111,8 +111,8 @@ class TrustBooks:
 class ThreeWayBalanced:
     """All three balances agree to the cent. The good ending.
 
-    The agreement IS the type (creed #5): construction with unequal
-    balances raises, so a false BALANCED verdict is unrepresentable —
+    The agreement IS the type (rule 5): construction with unequal
+    balances raises, so a false BALANCED verdict is unrepresentable;
     no downstream honesty gate has to catch what cannot exist.
     """
 
@@ -126,7 +126,7 @@ class ThreeWayBalanced:
             raise ValueError(
                 "ThreeWayBalanced requires all three balances equal; got "
                 f"bank {self.bank_balance}, journal {self.journal_balance}, "
-                f"ledgers {self.ledgers_total} — construct ThreeWayDiscrepancy "
+                f"ledgers {self.ledgers_total}; construct ThreeWayDiscrepancy "
                 "with findings instead"
             )
 
@@ -148,7 +148,7 @@ class ReconciliationFinding:
 class ThreeWayDiscrepancy:
     """The balances disagree. The engine halts here and shows its work.
 
-    Per creed #6 this is not an error state of the engine — it is the
+    Per rule 6 this is not an error state of the engine; it is the
     product doing its job: surfacing, with evidence, that the books and
     the bank tell different stories.
     """

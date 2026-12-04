@@ -4,7 +4,7 @@ The committed fixture (tests/fixtures/sample_statement.csv) is the
 golden document; every refusal path gets a small hand-built statement
 so the failing line is visible in the test itself. The shared
 arithmetic proof (`_prove_statement`) is exercised here for BOTH ingest
-doors — the PDF tests prove agreement with this one.
+doors; the PDF tests prove agreement with this one.
 """
 
 from __future__ import annotations
@@ -276,7 +276,7 @@ def test_exact_adjacent_duplicate_refused(tmp_path: Path) -> None:
 
 
 def test_repeated_amount_with_moving_balance_is_legitimate(tmp_path: Path) -> None:
-    # Same date, description, and amount twice in a row — two identical
+    # Same date, description, and amount twice in a row: two identical
     # wire fees, say. The running balance differs, so this is real
     # activity, not a duplicated line.
     lines = list(BASE_LINES)
@@ -300,7 +300,7 @@ def test_identical_non_adjacent_lines_are_legitimate(tmp_path: Path) -> None:
     assert len(statement.transactions) == 3
 
 
-# ── the money-math property (creed #10) ────────────────────────────────
+# ── the money-math property (rule 10) ────────────────────────────────
 
 
 @given(
@@ -315,7 +315,7 @@ def test_generated_statements_round_trip_exactly(
     amount_cents: list[int],
 ) -> None:
     """Any statement whose balances chain must parse back to the exact
-    cents it was written from — and refuse a closing balance off by one
+    cents it was written from, and refuse a closing balance off by one
     cent. (tmp_path_factory is session-scoped, so Hypothesis may reuse
     it across examples without the function-scoped-fixture hazard.)"""
     opening = Money.from_cents(opening_cents)

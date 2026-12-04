@@ -1,5 +1,5 @@
 """Ingest: the document doors. Each parser proves its document's
-arithmetic before returning a value (creed #5: parse, don't validate).
+arithmetic before returning a value (rule 5: parse, don't validate).
 
 These exports are the package's whole public surface. Everything else
 in the modules below (StatementLine, prove_statement, ...) is shared

@@ -3,8 +3,8 @@
 This is the page the firm's principal actually reads, so it obeys the
 house voice: plain sentences, every figure to the cent, no exclamation,
 no adjective doing a number's job. Findings are printed as numbered
-evidence — candidates for a human to confirm or refute, never
-conclusions — because that is what the verify stage produced and a
+evidence (candidates for a human to confirm or refute, never
+conclusions) because that is what the verify stage produced and a
 renderer adds no judgment of its own.
 
 Two properties are load-bearing:
@@ -14,9 +14,9 @@ Two properties are load-bearing:
   belongs to the run record, which stores this report's digest so any
   copy can be checked against what the run actually produced.
 - Honest. The renderer refuses (ReportError) a result whose balances or
-  date disagree with the statement and books it is asked to cite —
+  date disagree with the statement and books it is asked to cite;
   a report must never attribute numbers to documents that do not carry
-  them (creed #7: the negative space of "every claim traceable").
+  them (rule 7: the negative space of "every claim traceable").
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from noctix_engine.verify.leakage import LeakageFinding
 class ReportError(ValueError):
     """The renderer refused to print a claim its inputs do not support.
 
-    Raised instead of guessing (creed #6): a result that disagrees with
+    Raised instead of guessing (rule 6): a result that disagrees with
     the documents it cites means the caller mixed up runs, and which
     input is the true one is not this module's guess to make.
     """
@@ -55,7 +55,7 @@ def render_three_way_report(
 
     `leakage` distinguishes ran-and-found-nothing from never-ran: pass
     the (possibly empty) findings tuple when the stale-funds review ran
-    — an empty tuple renders an explicit "flagged nothing" line — and
+    (an empty tuple renders an explicit "flagged nothing" line) and
     None when it did not run, which renders no leakage section at all.
 
     The output is deterministic: no timestamps, no randomness. The run
@@ -96,34 +96,34 @@ def _require_result_matches_documents(
             f"report refused: the reconciliation result is as of "
             f"{result.as_of.isoformat()}, but the statement ends "
             f"{statement.period_end.isoformat()} and the books are as of "
-            f"{books.as_of.isoformat()} — this result was not computed from "
+            f"{books.as_of.isoformat()}; this result was not computed from "
             "these documents"
         )
     if result.bank_balance != statement.closing_balance:
         raise ReportError(
             f"report refused: the result carries a bank balance of "
             f"{result.bank_balance}, but the statement's closing balance is "
-            f"{statement.closing_balance} — this result was not computed from "
+            f"{statement.closing_balance}; this result was not computed from "
             "this statement"
         )
     if result.journal_balance != books.journal_balance:
         raise ReportError(
             f"report refused: the result carries a journal balance of "
             f"{result.journal_balance}, but the books state "
-            f"{books.journal_balance} — this result was not computed from "
+            f"{books.journal_balance}; this result was not computed from "
             "these books"
         )
     if result.ledgers_total != books.ledgers_total():
         raise ReportError(
             f"report refused: the result carries a client-ledgers total of "
             f"{result.ledgers_total}, but these books' ledgers sum to "
-            f"{books.ledgers_total()} — this result was not computed from "
+            f"{books.ledgers_total()}; this result was not computed from "
             "these books"
         )
     if isinstance(result, ThreeWayBalanced) and not (
         result.bank_balance == result.journal_balance == result.ledgers_total
     ):
-        # Unrepresentable since ThreeWayBalanced asserts this at birth —
+        # Unrepresentable since ThreeWayBalanced asserts this at birth;
         # restated here because this gate's job is to re-derive every
         # claim the page prints, and BALANCED is the biggest claim on it.
         raise ReportError(
@@ -139,7 +139,7 @@ def _require_leakage_matches_books(
     """Re-derive every leakage citation against the books it will sit under.
 
     The leakage findings arrive as a separate argument, so nothing ties
-    them to `books` structurally — this gate is that tie. Each finding's
+    them to `books` structurally; this gate is that tie. Each finding's
     client must exist in the cited books, and its balance and last
     activity must be the ledger's own numbers.
     """
@@ -150,7 +150,7 @@ def _require_leakage_matches_books(
             raise ReportError(
                 f"report refused: leakage finding names client "
                 f"{finding.client!r}, but the cited books carry no ledger "
-                "with activity under that name — this finding was not "
+                "with activity under that name; this finding was not "
                 "computed from these books"
             )
         if finding.balance != ledger.balance():
@@ -177,7 +177,7 @@ def _header(
 ) -> str:
     entry_count = sum(len(ledger.entries) for ledger in books.ledgers)
     return (
-        f"# Three-way trust reconciliation — {statement.account_label}\n"
+        f"# Three-way trust reconciliation: {statement.account_label}\n"
         f"\n"
         f"As of {result.as_of.isoformat()}.\n"
         f"\n"
@@ -215,7 +215,7 @@ def _verdict(result: ThreeWayResult) -> str:
             f"{result.as_of.isoformat()}."
         )
 
-    # A discrepancy is the product working (creed #6): print the two
+    # A discrepancy is the product working (rule 6): print the two
     # deltas the comparison is defined by, then the itemized evidence.
     lines = [
         f"**NOT BALANCED.** The three balances disagree as of "
@@ -260,7 +260,7 @@ def _leakage_section(leakage: tuple[LeakageFinding, ...]) -> str:
 
 
 def _count(quantity: int, singular: str, plural: str | None = None) -> str:
-    """'1 transaction', '4 transactions' — grammar the reader never notices."""
+    """'1 transaction', '4 transactions': grammar the reader never notices."""
     if quantity == 1:
         return f"1 {singular}"
     return f"{quantity} {plural if plural is not None else singular + 's'}"

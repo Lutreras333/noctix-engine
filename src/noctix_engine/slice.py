@@ -4,19 +4,19 @@ One call runs the whole read-only engagement: ingest the bank's story
 and the firm's, verify them against each other, decline to act (the
 slice is read-only by design), render the report, and prove the run
 record's chain. Everything in between is one of the deep modules this
-file merely sequences — an orchestrator earns its keep by staying thin.
+file merely sequences; an orchestrator earns its keep by staying thin.
 
-The record discipline (creed #9): every stage appends an event with the
+The record discipline (rule 9): every stage appends an event with the
 document names, counts, and balances a stranger needs to reperform the
-run. The report itself is NOT stored — it is reproducible from the
-named documents — but its SHA-256 digest is, so any copy of the report
+run. The report itself is NOT stored (it is reproducible from the
+named documents) but its SHA-256 digest is, so any copy of the report
 can be checked against what this run actually produced.
 
 Halting: any stage exception ends the run. The record's context manager
 writes the halt event with the original exception's type and message
 (that is the record module's contract), and the caller receives a
 `SliceError` carrying the same client-readable message. A halt is the
-product working, not the product failing (creed #6).
+product working, not the product failing (rule 6).
 """
 
 from __future__ import annotations
@@ -45,8 +45,8 @@ _STALE_DAYS: Final = 180
 class SliceError(RuntimeError):
     """The First Slice halted; the message is the original halt reason.
 
-    Whatever stage refused — a document that does not add up, books
-    that contradict themselves, a date mismatch — its client-readable
+    Whatever stage refused (a document that does not add up, books
+    that contradict themselves, a date mismatch), its client-readable
     message is carried here verbatim, and the run record holds the same
     reason as the halt event.
     """
@@ -58,7 +58,7 @@ class FirstSliceOutcome:
 
     `record_verified` is the auditor's move performed on ourselves:
     after the run closed, the record was reopened cold and every digest
-    recomputed from genesis (creed #9).
+    recomputed from genesis (rule 9).
     """
 
     run_id: str
@@ -78,7 +78,7 @@ def run_first_slice(
 ) -> FirstSliceOutcome:
     """Run the read-only First Slice for one firm, one period.
 
-    Exactly one bank source must be given — `bank_csv` or `bank_pdf`,
+    Exactly one bank source must be given, `bank_csv` or `bank_pdf`,
     never both, never neither; anything else raises `SliceError` before
     a run is even begun. `trust_books` is the firm's interchange CSV,
     `account_label` names the trust account on the report (never a full
@@ -88,14 +88,14 @@ def run_first_slice(
     Returns a `FirstSliceOutcome` whose run completed: a reconciliation
     that finds discrepancies still completes, because a discrepancy
     with evidence is the product doing its job. Only a stage that
-    cannot proceed — an unreadable or internally inconsistent document,
-    a date mismatch — halts the run and raises `SliceError` with the
+    cannot proceed (an unreadable or internally inconsistent document,
+    a date mismatch) halts the run and raises `SliceError` with the
     original reason.
     """
     if (bank_csv is None) == (bank_pdf is None):
         raise SliceError(
             "exactly one bank source must be given: pass bank_csv or "
-            "bank_pdf, not both and not neither — which document tells the "
+            "bank_pdf, not both and not neither; which document tells the "
             "bank's story is the caller's statement to make, not a guess"
         )
 
@@ -201,7 +201,7 @@ def run_first_slice(
         record.close()
 
     # The auditor's move, performed on ourselves: reopen the record cold
-    # and recompute every digest from genesis (creed #9).
+    # and recompute every digest from genesis (rule 9).
     auditor = RunRecord(record_path)
     try:
         record_verified = auditor.verify_chain(run_id)

@@ -3,11 +3,11 @@ becomes proven values.
 
 Banks export chaos; the engine refuses to ingest chaos. A client overlay
 converts whatever its bank emits into THIS format, and `parse_bank_csv`
-is the only reader. Per creed #5, everything past this door is
+is the only reader. Per rule 5, everything past this door is
 unrepresentable if illegal: a `BankStatement` cannot exist unless the
 document internally adds up to the cent.
 
-The format, in full (this docstring is the spec — creed #12):
+The format, in full (this docstring is the spec, rule 12):
 
     # period_start=2026-07-01
     # period_end=2026-07-31
@@ -24,7 +24,7 @@ The format, in full (this docstring is the spec — creed #12):
   metadata period.
 - Amounts and balances are any string `Money.parse` accepts, including
   accounting parentheses for negatives: `(45.00)` means -45.00.
-  Sub-cent precision is refused, never rounded (creed #4/#6).
+  Sub-cent precision is refused, never rounded (rules 4 and 6).
 - The header row is exactly `date,description,amount,balance`.
 - Every later line is one transaction: `amount` is the signed movement
   (deposits positive, disbursements negative), `balance` is the printed
@@ -37,7 +37,7 @@ Proofs performed before a `BankStatement` may exist:
 1. Duplicate rule: two ADJACENT lines identical in all four fields are
    rejected. Banks legitimately repeat a date, description, and amount
    (two identical wire fees the same day), but each posting moves the
-   running balance — an exact adjacent repeat, printed balance included,
+   running balance: an exact adjacent repeat, printed balance included,
    is the same line printed twice, a document defect to show a human.
    Identical non-adjacent lines are legal: intervening postings can
    return the balance to a prior value.
@@ -46,7 +46,7 @@ Proofs performed before a `BankStatement` may exist:
 3. opening + sum(transactions) == closing, against the metadata.
 
 Any failure raises `BankDocumentError` naming the line and the
-difference to the cent — written for the firm's principal, not for us.
+difference to the cent, written for the firm's principal, not for us.
 """
 
 from __future__ import annotations
@@ -84,9 +84,9 @@ _ISO_DATE: Final = re.compile(r"\d{4}-\d{2}-\d{2}")
 class BankDocumentError(ValueError):
     """A bank document refused to parse or failed its internal proof.
 
-    Raised instead of guessing (creed #6). Every message names the
+    Raised instead of guessing (rule 6). Every message names the
     document location and, for arithmetic failures, the difference to
-    the cent — readable by the firm's principal in a run record.
+    the cent, readable by the firm's principal in a run record.
     """
 
 
@@ -94,7 +94,7 @@ def normalize_text(text: str) -> str:
     """Collapse all whitespace runs to single spaces and trim.
 
     The CSV and PDF renderings of one statement must normalize
-    identically — this is the shared normalization both doors apply to
+    identically; this is the shared normalization both doors apply to
     descriptions, so the cross-format equality proof compares content,
     not typography.
     """
@@ -102,7 +102,7 @@ def normalize_text(text: str) -> str:
 
 
 def iso_calendar_date(value: object) -> object:
-    """BeforeValidator: v1 speaks `YYYY-MM-DD` only — no week dates, no
+    """BeforeValidator: v1 speaks `YYYY-MM-DD` only: no week dates, no
     compact form, nothing `date.fromisoformat` merely tolerates."""
     if isinstance(value, str):
         candidate = value.strip()
@@ -125,7 +125,7 @@ class _TransactionRow(BaseModel):
     Pydantic strict mode is the runtime seal here, exactly as
     `_require_decimal` is for Money: typed callers never trip it; a
     malformed document is who it exists for. Amount and balance stay
-    text at this stage — Money.parse is the only amount parser in the
+    text at this stage; Money.parse is the only amount parser in the
     engine, and it runs with line context in `parse_bank_csv`.
     """
 
@@ -167,7 +167,7 @@ class StatementLine:
 
 def parse_document_amount(raw: str, *, field: str, where: str) -> Money:
     """Money.parse with document context: a MoneyError alone cannot name
-    the line, so the door wraps it — cause preserved for the record."""
+    the line, so the door wraps it, cause preserved for the record."""
     try:
         return Money.parse(raw)
     except MoneyError as error:
@@ -195,7 +195,7 @@ def prove_statement(
             f"is after period_end {period_end.isoformat()}"
         )
 
-    # Proof 1 — the duplicate rule (see module docstring for the why).
+    # Proof 1: the duplicate rule (see module docstring for the why).
     for previous, current in itertools.pairwise(lines):
         if (
             previous.posted,
@@ -224,7 +224,7 @@ def prove_statement(
                 f"the statement period {period_start.isoformat()} to {period_end.isoformat()}"
             )
 
-    # Proof 2 — every printed running balance recomputed from opening.
+    # Proof 2: every printed running balance recomputed from opening.
     running = opening_balance
     for line in lines:
         running = running + line.amount
@@ -236,13 +236,13 @@ def prove_statement(
                 f"through this line); the document is off by {difference} here"
             )
 
-    # Proof 3 — opening + sum(transactions) == closing.
+    # Proof 3: opening + sum(transactions) == closing.
     if running != closing_balance:
         difference = closing_balance - running
         raise BankDocumentError(
             f"statement does not add up: opening balance {opening_balance} plus "
             f"{len(lines)} transaction(s) totals {running}, but {closing_context} "
-            f"says {closing_balance} — off by {difference}"
+            f"says {closing_balance}; off by {difference}"
         )
 
     transactions = tuple(
@@ -254,13 +254,13 @@ def prove_statement(
         )
         for line in lines
     )
-    # Creed #7: restate the theorem just proven, independently of the
-    # running loop above — a firing assertion here is a bug in this door.
+    # Rule 7: restate the theorem just proven, independently of the
+    # running loop above; a firing assertion here is a bug in this door.
     assert (
         opening_balance + total([transaction.amount for transaction in transactions])
         == closing_balance
     ), (
-        "internal-sum proof passed line-by-line but failed in total — bug in prove_statement"
+        "internal-sum proof passed line-by-line but failed in total: bug in prove_statement"
     )
     return BankStatement(
         account_label=account_label,
@@ -324,7 +324,7 @@ def parse_bank_csv(path: Path, *, account_label: str) -> BankStatement:
     """Parse one NOCTIX bank-CSV interchange file into a proven BankStatement.
 
     `account_label` is the caller's name for the account (never a full
-    account number — see BankStatement). Anything malformed, ambiguous,
+    account number; see BankStatement). Anything malformed, ambiguous,
     or arithmetically inconsistent raises BankDocumentError naming the
     line; nothing is skipped, rounded, or guessed.
     """
@@ -340,7 +340,7 @@ def parse_bank_csv(path: Path, *, account_label: str) -> BankStatement:
     except UnicodeDecodeError as error:
         raise BankDocumentError(
             f"{path.name} is not UTF-8 text (byte {error.object[error.start]:#04x} "
-            f"at position {error.start}) — re-export or re-save the file as "
+            f"at position {error.start}); re-export or re-save the file as "
             "UTF-8 CSV; a wrong-encoding file is a document problem, not a "
             "statement"
         ) from error

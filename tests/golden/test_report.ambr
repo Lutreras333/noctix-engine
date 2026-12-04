@@ -1,7 +1,7 @@
 # serializer version: 1
 # name: test_golden_balanced_report
   '''
-  # Three-way trust reconciliation — IOLTA ****1234
+  # Three-way trust reconciliation: IOLTA ****1234
   
   As of 2026-07-31.
   
@@ -32,7 +32,7 @@
 # ---
 # name: test_golden_discrepancy_report
   '''
-  # Three-way trust reconciliation — IOLTA ****1234
+  # Three-way trust reconciliation: IOLTA ****1234
   
   As of 2026-07-31.
   
@@ -60,17 +60,17 @@
   
   1. Bank transaction of -$3,000.00 on 2026-07-20 has no same-amount books entry.
   
-     The bank statement shows -$3,000.00 posted 2026-07-20 (statement line 9, 'CHECK 2102 - CLERK OF COURT AND APPRAISER') with no books entry for the same amount in the period. This is a candidate disbursement not yet recorded in the books. Matching is by exact amount only — the engine does not pair near-miss amounts or dates — so a human must confirm or refute this before it is treated as explained.
+     The bank statement shows -$3,000.00 posted 2026-07-20 (statement line 9, 'CHECK 2102 - CLERK OF COURT AND APPRAISER') with no books entry for the same amount in the period. This is a candidate disbursement not yet recorded in the books. Matching is by exact amount only (the engine does not pair near-miss amounts or dates), so a human must confirm or refute this before it is treated as explained.
   
   2. Books entry of -$3,045.00 for client 'Chen, Robert' on 2026-07-20 has no same-amount bank transaction.
   
-     The trust ledger for 'Chen, Robert' records -$3,045.00 entered 2026-07-20 (disbursement, books line 10, 'Court filing and appraisal costs') with no bank transaction for the same amount in the period. This is a candidate outstanding disbursement that has not cleared. Matching is by exact amount only — the engine does not pair near-miss amounts or dates — so a human must confirm or refute this before it is treated as explained.
+     The trust ledger for 'Chen, Robert' records -$3,045.00 entered 2026-07-20 (disbursement, books line 10, 'Court filing and appraisal costs') with no bank transaction for the same amount in the period. This is a candidate outstanding disbursement that has not cleared. Matching is by exact amount only (the engine does not pair near-miss amounts or dates), so a human must confirm or refute this before it is treated as explained.
   
   ## Leakage review
   
   Client balances untouched beyond the staleness threshold. Each is a candidate for disbursement or billing review, not a conclusion.
   
-  1. Client 'Dawes, Elena' has $1,500.00 in trust untouched for 228 days (last activity 2025-12-15) — candidate funds that should have been disbursed or billed; needs human review.
+  1. Client 'Dawes, Elena' has $1,500.00 in trust untouched for 228 days (last activity 2025-12-15): candidate funds that should have been disbursed or billed; needs human review.
   
   ---
   

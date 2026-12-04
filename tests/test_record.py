@@ -1,5 +1,5 @@
-"""The executable spec for the run record (creed #9): the record is only
-proof if a stranger can catch it lying. These tests play both parts —
+"""The executable spec for the run record (rule 9): the record is only
+proof if a stranger can catch it lying. These tests play both parts:
 the engine appending honestly, and an auditor armed with nothing but raw
 sqlite3, reperforming the chain and tampering with the file to watch
 verification fail.
@@ -48,7 +48,7 @@ def read_status(record_path: Path, run_id: str) -> str:
 def rewrite_payload(
     record_path: Path, run_id: str, sequence: int, payload_json: str
 ) -> None:
-    """Edit a stored payload behind the record's back — the after-the-fact
+    """Edit a stored payload behind the record's back: the after-the-fact
     tampering `verify_chain` exists to expose."""
     connection = sqlite3.connect(record_path)
     try:
@@ -70,7 +70,7 @@ def test_begin_event_close_happy_path(record: RunRecord, record_path: Path) -> N
     second = handle.event("reconciled", {"variance": "$0.00"})
     handle.close("completed")
 
-    # Digests are SHA-256 hex — 64 characters, and chained, so distinct.
+    # Digests are SHA-256 hex: 64 characters, and chained, so distinct.
     assert len(first) == 64
     assert set(first) <= set("0123456789abcdef")
     assert first != second
@@ -94,7 +94,7 @@ def test_events_round_trip(record: RunRecord) -> None:
     assert [event.kind for event in events] == ["step_0", "step_1", "step_2"]
     assert [event.payload for event in events] == payloads
     # The digest event() returned for cross-referencing is the digest an
-    # auditor reads back — the same fact from both sides of the API.
+    # auditor reads back: the same fact from both sides of the API.
     assert [event.digest for event in events] == digests
 
 
@@ -130,7 +130,7 @@ def test_payload_key_order_does_not_change_digest(
     # Digests are computed over a canonical sorted-key JSON form, so the
     # byte order a payload happens to be stored in carries no meaning.
     # Proof through the public surface: rewrite the stored payload with
-    # its keys reversed — same object, different bytes — and the chain
+    # its keys reversed (same object, different bytes) and the chain
     # still verifies. Contrast the tamper test above, where changing a
     # VALUE breaks it.
     handle = record.begin(client_label="Acme Family Law", engine_version="0.1.0")
@@ -176,15 +176,15 @@ def test_context_manager_records_halt_on_exception(
     handle = record.begin(client_label="Acme Family Law", engine_version="0.1.0")
     with pytest.raises(RuntimeError, match="ledger drifted"), handle:
         handle.event("statement_parsed", {"transactions": 3})
-        raise RuntimeError("ledger drifted by $0.02 — halting for human review")
+        raise RuntimeError("ledger drifted by $0.02; halting for human review")
 
     # The exception propagated (never swallowed), and the record shows a
-    # halt event carrying the client-readable reason — creed #6 made
+    # halt event carrying the client-readable reason; rule 6 made
     # durable.
     events = record.events(handle.run_id)
     assert [event.kind for event in events] == ["statement_parsed", "halt"]
     assert events[-1].payload == {
-        "reason": "ledger drifted by $0.02 — halting for human review",
+        "reason": "ledger drifted by $0.02; halting for human review",
         "exception_type": "RuntimeError",
     }
     assert read_status(record_path, handle.run_id) == "halted"
@@ -199,8 +199,8 @@ def test_context_manager_completes_on_clean_exit(
         handle.event("statement_parsed", {"transactions": 3})
 
     assert read_status(record_path, handle.run_id) == "completed"
-    # No halt event on the clean path — the negative space of the halt
-    # guarantee (creed #7).
+    # No halt event on the clean path: the negative space of the halt
+    # guarantee (rule 7).
     assert [event.kind for event in record.events(handle.run_id)] == [
         "statement_parsed"
     ]

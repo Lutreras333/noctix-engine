@@ -1,8 +1,8 @@
 """Executable spec for the domain invariants.
 
 The one that matters most: a false BALANCED verdict is unrepresentable
-(creed #5). Everything downstream — the report, the record, the firm's
-principal — leans on that being a property of the type, not a promise
+(rule 5). Everything downstream (the report, the record, the firm's
+principal) leans on that being a property of the type, not a promise
 of the caller.
 """
 

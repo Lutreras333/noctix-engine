@@ -1,8 +1,8 @@
 """Money: the only representation of a currency amount in this engine.
 
-Doctrine (creed #4): money is a Decimal inside a frozen type, born only at
+Doctrine (rule 4): money is a Decimal inside a frozen type, born only at
 a parsing boundary; float never touches a ledger path. This module is the
-whole of that rule — everything else imports Money and stays out of the
+whole of that rule; everything else imports Money and stays out of the
 arithmetic business.
 
 Design constraints the reader should know:
@@ -19,7 +19,7 @@ Design constraints the reader should know:
   parser change, not a type change.
 - Amounts are bounded at ±$999,999,999,999.99. The bound keeps every value
   far inside Decimal's default 28-digit context, so no money operation can
-  ever surface a raw decimal.InvalidOperation — MoneyError is the only
+  ever surface a raw decimal.InvalidOperation; MoneyError is the only
   error a money path speaks.
 """
 
@@ -34,12 +34,12 @@ CENT: Final = Decimal("0.01")
 _SUPPORTED_CURRENCIES: Final = frozenset({"USD"})
 
 # The whole grammar of a document amount: one optional minus before or
-# after one optional dollar sign, then a magnitude whose commas — if
-# present — are honest 3-digit grouping. Anything outside this grammar
+# after one optional dollar sign, then a magnitude whose commas, if
+# present, are honest 3-digit grouping. Anything outside this grammar
 # refuses to parse; "12,34.56" is a typo a human must see, not $1,234.56.
 # [0-9] and not \d: Python's \d matches every Unicode digit, and a
 # lookalike digit (Arabic-Indic ٥, fullwidth ５) is a document oddity a
-# human must see, not something to silently normalize — the same rule
+# human must see, not something to silently normalize, the same rule
 # this module already applies to the lookalike minus.
 _DOCUMENT_AMOUNT: Final = re.compile(
     r"(-)?\$?(-)?((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?)"
@@ -48,7 +48,7 @@ _DOCUMENT_AMOUNT: Final = re.compile(
 # The largest amount this engine will represent. No trust account holds a
 # trillion dollars; a document claiming one is a document problem. The cap
 # also keeps every Money far inside Decimal's 28-digit context, so
-# arithmetic can never raise a raw decimal.InvalidOperation — the only
+# arithmetic can never raise a raw decimal.InvalidOperation; the only
 # error a money path may speak is MoneyError.
 _MAX_AMOUNT: Final = Decimal("999999999999.99")
 _MAX_CENTS: Final = 99_999_999_999_999
@@ -57,7 +57,7 @@ _MAX_CENTS: Final = 99_999_999_999_999
 class MoneyError(ValueError):
     """A currency amount failed to parse or violated a Money invariant.
 
-    Raised instead of guessing (creed #6). The message is written to be
+    Raised instead of guessing (rule 6). The message is written to be
     readable in a run record by a non-programmer.
     """
 
@@ -70,8 +70,8 @@ def _require_decimal(value: object) -> Decimal:
     """
     if not isinstance(value, Decimal):
         raise MoneyError(
-            f"Money.amount must be a Decimal, got {type(value).__name__} "
-            "— floats are banned from money paths"
+            f"Money.amount must be a Decimal, got {type(value).__name__}; "
+            "floats are banned from money paths"
         )
     return value
 
@@ -117,9 +117,9 @@ class Money:
         """Parse a document amount: '1,234.56', '$-45.00', '(45.00)', '1200'.
 
         Accounting parentheses mean negative. The grammar is deliberately
-        strict (creed #6): a doubled negation like '--5.00' or '(-5.00)',
+        strict (rule 6): a doubled negation like '--5.00' or '(-5.00)',
         and misplaced comma grouping like '12,34.56', have no honest
-        reading — they raise MoneyError with the offending text preserved,
+        reading; they raise MoneyError with the offending text preserved,
         because the run record needs to show a human exactly what refused
         to parse.
         """
@@ -207,7 +207,7 @@ class Money:
         """Split this amount by integer weights without creating or
         destroying a cent (largest-remainder method).
 
-        The conservation invariant — sum(parts) == self — is the
+        The conservation invariant, sum(parts) == self, is the
         Hypothesis-tested contract of this engine's money math.
         """
         if not weights:
@@ -218,7 +218,7 @@ class Money:
         if total_weight == 0:
             raise MoneyError("allocation weights must not all be zero")
 
-        # scaleb(2) shifts the decimal point two places — exact for a
+        # scaleb(2) shifts the decimal point two places: exact for a
         # cent-quantized Decimal, and division-free by doctrine.
         total_cents = int(self.amount.scaleb(2))
         base_shares = [total_cents * weight // total_weight for weight in weights]
@@ -240,7 +240,7 @@ class Money:
             Money.from_cents(share, currency=self.currency) for share in base_shares
         )
         assert sum((part.amount for part in parts), Decimal("0.00")) == self.amount, (
-            "allocation conservation violated — this is a bug in Money.allocate"
+            "allocation conservation violated: this is a bug in Money.allocate"
         )
         return parts
 

@@ -9,11 +9,11 @@ Two refusals define its character:
 
 - Dates must match. A statement ending one day and books "as of"
   another are photographs of two different moments; comparing them
-  would be the guess creed #6 forbids, so `reconcile` halts with a
+  would be the guess rule 6 forbids, so `reconcile` halts with a
   client-readable reason instead.
 - Matching is exact-amount only, by deliberate refusal. Near-miss
-  heuristics — dates within a few days, transposed digits, split
-  amounts — manufacture explanations, and a manufactured explanation
+  heuristics (dates within a few days, transposed digits, split
+  amounts) manufacture explanations, and a manufactured explanation
   is still a guess. A transposed-digit pair therefore surfaces as two
   findings, one per side, because that is the true state of the
   evidence.
@@ -42,7 +42,7 @@ from noctix_engine.money import Money
 
 
 class VerificationError(ValueError):
-    """Verification refused to proceed rather than guess (creed #6).
+    """Verification refused to proceed rather than guess (rule 6).
 
     The message is written for the firm's principal, not an engineer:
     it names the values in conflict and what a human must resolve
@@ -59,11 +59,11 @@ def reconcile(statement: BankStatement, books: TrustBooks) -> ThreeWayResult:
     three safe diagnoses this engine is willing to attempt:
 
     (a) a bank transaction with no same-amount books entry in the
-        period — candidate uncredited deposit or unrecorded
+        period: candidate uncredited deposit or unrecorded
         disbursement;
     (b) a books entry in the period with no same-amount bank
-        transaction — candidate outstanding or uncleared item;
-    (c) a client ledger whose balance is negative — one client's money
+        transaction: candidate outstanding or uncleared item;
+    (c) a client ledger whose balance is negative: one client's money
         may have paid another's obligations.
 
     Raises `VerificationError` when `statement.period_end` differs
@@ -74,7 +74,7 @@ def reconcile(statement: BankStatement, books: TrustBooks) -> ThreeWayResult:
         raise VerificationError(
             f"the bank statement ends {statement.period_end.isoformat()} but the "
             f"firm's books are as of {books.as_of.isoformat()}; the three-way "
-            "comparison requires all three balances as of the same date — "
+            "comparison requires all three balances as of the same date; "
             "obtain matching documents rather than compare across dates"
         )
 
@@ -167,7 +167,7 @@ def _negative_client_ledgers(books: TrustBooks) -> tuple[ReconciliationFinding, 
     """Diagnosis (c): a client ledger below zero.
 
     A negative client balance means the trust account may have paid one
-    client's obligations with another client's money — the single worst
+    client's obligations with another client's money, the single worst
     signal in trust accounting, so it is always itemized when the
     balances disagree.
     """
@@ -219,8 +219,8 @@ def _bank_side_finding(transaction: BankTransaction) -> ReconciliationFinding:
             f"{transaction.posted.isoformat()} (statement line "
             f"{transaction.source_line}, {transaction.description!r}) with no "
             f"books entry for the same amount in the period. This is {candidate}. "
-            "Matching is by exact amount only — the engine does not pair "
-            "near-miss amounts or dates — so a human must confirm or refute "
+            "Matching is by exact amount only (the engine does not pair "
+            "near-miss amounts or dates), so a human must confirm or refute "
             "this before it is treated as explained."
         ),
         amount=transaction.amount,
@@ -243,8 +243,8 @@ def _books_side_finding(entry: TrustLedgerEntry) -> ReconciliationFinding:
             f"entered {entry.entered.isoformat()} ({entry.kind.value}, books "
             f"line {entry.source_line}, {entry.description!r}) with no bank "
             f"transaction for the same amount in the period. This is {candidate}. "
-            "Matching is by exact amount only — the engine does not pair "
-            "near-miss amounts or dates — so a human must confirm or refute "
+            "Matching is by exact amount only (the engine does not pair "
+            "near-miss amounts or dates), so a human must confirm or refute "
             "this before it is treated as explained."
         ),
         amount=entry.amount,

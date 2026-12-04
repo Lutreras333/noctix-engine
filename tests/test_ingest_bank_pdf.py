@@ -5,7 +5,7 @@ PDF fixture and its CSV twin describe the SAME statement, so the two
 parsers must produce identical content, transaction for transaction.
 All arithmetic refusal paths (duplicate rule, running-balance proof,
 sub-cent, internal sum) run through `_prove_statement`, which both
-doors share — they are specified once, in test_ingest_bank_csv.py.
+doors share; they are specified once, in test_ingest_bank_csv.py.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def without_provenance(statement: BankStatement) -> BankStatement:
 
     Provenance deliberately differs between the twins: the CSV parser
     records physical file lines (6..23) and the PDF parser records
-    printed table rows (3..20) — each is the number a human uses to find
+    printed table rows (3..20); each is the number a human uses to find
     the transaction in THAT document. Content must agree; provenance
     must not.
     """
@@ -135,6 +135,6 @@ def test_blank_account_label_refused() -> None:
 
 def test_document_without_transactions_table_refused() -> None:
     # no_table.pdf has the letterhead, account, and period line, but no
-    # table — the parser must halt, not return an empty statement.
+    # table; the parser must halt, not return an empty statement.
     with pytest.raises(BankDocumentError, match="no transactions table"):
         parse_bank_pdf(NO_TABLE_PDF, account_label=ACCOUNT)

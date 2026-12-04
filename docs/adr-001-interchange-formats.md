@@ -11,8 +11,8 @@ engine's verification math, by contrast, is universal.
 
 ## Decision
 
-The engine consumes two documented NOCTIX interchange formats — the
-bank-statement CSV and the trust-books CSV — plus native bank-statement
+The engine consumes two documented NOCTIX interchange formats (the
+bank-statement CSV and the trust-books CSV) plus native bank-statement
 PDFs for supported layouts. Transforming a client's raw exports into the
 interchange formats is an onboarding step (scripted per client, one
 script per source, kept in that client's overlay repo), not engine code.
@@ -20,11 +20,11 @@ script per source, kept in that client's overlay repo), not engine code.
 ## Consequences
 
 - The engine's parsers stay deep and stable; client variability lives in
-  thin, disposable transform scripts (creed #3, #11).
+  thin, disposable transform scripts (rules 3 and 11).
 - A new practice-software vendor costs one transform script, not an
   engine change.
 - The interchange documents are part of handover: a firm can see exactly
-  what data the engine reads — and produce it themselves if they ever
+  what data the engine reads, and produce it themselves if they ever
   leave.
 - PDF parsing is the deliberate exception (bank PDFs are the hardest
   extraction workload); each supported statement layout earns its own parser with

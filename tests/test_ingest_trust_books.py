@@ -1,13 +1,13 @@
 """Executable spec for the trust-books interchange CSV v1 parser.
 
 Every public behavior of `parse_trust_books` is pinned here, error paths
-included — each refusal message is asserted for the client-readable
+included; each refusal message is asserted for the client-readable
 facts it must carry (line, client, date, amount), because those messages
 land in run records read by non-programmers.
 
 `sample_trust_books.csv` is the coordinated fixture: a fictional July
 2026 where books and bank AGREE. Its journal_balance and ledgers total
-are both 87,421.50 — the bank fixture's closing balance.
+are both 87,421.50, the bank fixture's closing balance.
 """
 
 from __future__ import annotations
@@ -56,14 +56,14 @@ def test_sample_fixture_parses_to_agreeing_books() -> None:
 
     # Ledgers in first-appearance order, per-client balances exact.
     assert [ledger.client for ledger in books.ledgers] == [
-        "Alvarez, Maria — 2024-CP-0119",
+        "Alvarez, Maria - 2024-CP-0119",
         "Brennan Holdings LLC",
-        "Chen, Robert — Estate",
+        "Chen, Robert - Estate",
     ]
     balances = {ledger.client: ledger.balance() for ledger in books.ledgers}
-    assert balances["Alvarez, Maria — 2024-CP-0119"] == Money.parse("38000.00")
+    assert balances["Alvarez, Maria - 2024-CP-0119"] == Money.parse("38000.00")
     assert balances["Brennan Holdings LLC"] == Money.parse("27421.50")
-    assert balances["Chen, Robert — Estate"] == Money.parse("22000.00")
+    assert balances["Chen, Robert - Estate"] == Money.parse("22000.00")
 
 
 def test_sample_fixture_entries_carry_proven_fields() -> None:
@@ -109,7 +109,7 @@ def test_quoted_commas_and_blank_lines_tolerated(tmp_path: Path) -> None:
 
 
 def test_header_with_no_rows_is_an_empty_books(tmp_path: Path) -> None:
-    # Zero movements is representable — a quiet month, or a brand-new
+    # Zero movements is representable: a quiet month, or a brand-new
     # trust account. Whether journal_balance=100.00 squares with zero
     # ledgers is the verify stage's three-way question, not a parse error.
     books = parse_trust_books(write_books(tmp_path, PREAMBLE))
@@ -368,7 +368,7 @@ def test_backdated_dip_halts_even_when_file_order_stays_positive(
     # File order: deposit, disbursement, then a BACKDATED disbursement
     # dated before the deposit. Replayed in file order the balance never
     # dips; replayed in calendar time the client was negative all June.
-    # A ledger is a time series — the halt must see through the export's
+    # A ledger is a time series; the halt must see through the export's
     # ordering.
     path = write_books(
         tmp_path,
@@ -384,7 +384,7 @@ def test_backdated_dip_halts_even_when_file_order_stays_positive(
 def test_file_order_dip_that_calendar_order_covers_is_clean(tmp_path: Path) -> None:
     # The mirror image: the export lists a July disbursement BEFORE the
     # June deposit that funded it. File order looks negative; calendar
-    # time is clean. Clean books must parse (creed #7: negative space).
+    # time is clean. Clean books must parse (rule 7: negative space).
     path = write_books(
         tmp_path,
         PREAMBLE

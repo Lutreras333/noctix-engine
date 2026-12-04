@@ -1,7 +1,7 @@
 """Bank-statement PDF ingest: the same proof as the CSV door, read from print.
 
 This door handles a simple single-account statement PDF and nothing
-more. The expected shape (anything else halts — creed #6, never skip a
+more. The expected shape (anything else halts, rule 6: never skip a
 row silently):
 
 - The document text mentions the caller's `account_label` verbatim;
@@ -19,13 +19,13 @@ row silently):
 Cell text is whitespace-normalized with the same rule the CSV door
 applies, so the two renderings of one statement parse to equal content.
 `source_line` on each transaction is its row number within the printed
-table, counting the header line as row 1 — the number a human uses to
+table, counting the header line as row 1, the number a human uses to
 find the row on the page.
 
 All arithmetic proofs (duplicate rule, running-balance recomputation,
 opening + sum == closing) are performed by `prove_statement`, imported
 from `bank_csv`: the interchange module owns the proof, and both doors
-run the identical one — a proof that could drift between formats is no
+run the identical one; a proof that could drift between formats is no
 proof at all.
 """
 
@@ -43,7 +43,7 @@ from noctix_engine.domain import BankStatement
 
 # Package-internal reuse, deliberate: bank_csv owns the interchange
 # format, its error type, and the single arithmetic proof (see its
-# docstring). These names are internal to the ingest package — nothing
+# docstring). These names are internal to the ingest package; nothing
 # outside ingest imports them, and neither door exports them.
 from noctix_engine.ingest.bank_csv import (
     BankDocumentError,
@@ -102,7 +102,7 @@ def _parse_open_pdf(
         raise BankDocumentError(f"{document_name} contains no pages")
 
     page_texts: list[str] = []
-    # Every table whose header matches, with the page it was found on —
+    # Every table whose header matches, with the page it was found on,
     # collected across all pages so a second table halts instead of
     # being silently ignored or silently merged.
     matching_tables: list[tuple[int, list[list[str]]]] = []

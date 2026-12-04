@@ -1,9 +1,9 @@
-"""Executable spec for the three-way report renderer (creed #10).
+"""Executable spec for the three-way report renderer (rule 10).
 
 Every scenario is constructed in code with fixed dates and amounts so
 the golden snapshots in tests/golden/ are stable: a diff in a golden is
 a deliberate wording change or a bug, never noise. Results are computed
-through the real verify stage — the renderer is specified against what
+through the real verify stage; the renderer is specified against what
 the engine actually produces, not against hand-built results.
 """
 
@@ -81,7 +81,7 @@ def _entry(
 
 
 def _balanced_pair() -> tuple[BankStatement, TrustBooks]:
-    """Three clients whose books agree with the bank to the cent —
+    """Three clients whose books agree with the bank to the cent,
     the same story the slice fixtures tell, pinned here in code."""
     statement = BankStatement(
         account_label="IOLTA ****1234",
@@ -191,7 +191,7 @@ def _balanced_pair() -> tuple[BankStatement, TrustBooks]:
 def _discrepancy_pair() -> tuple[BankStatement, TrustBooks]:
     """The balanced story with two deliberate wrinkles: Chen's books
     disbursement is $45.00 more than the bank's check, and a fourth
-    client's funds have sat untouched since December — one wrinkle for
+    client's funds have sat untouched since December: one wrinkle for
     the findings section, one for the leakage section."""
     statement, books = _balanced_pair()
     statement = replace(
@@ -237,7 +237,7 @@ def test_balanced_report_cites_the_three_balances_to_the_cent() -> None:
     assert isinstance(result, ThreeWayBalanced)
     report = render_three_way_report(result, statement=statement, books=books)
 
-    assert "# Three-way trust reconciliation — IOLTA ****1234" in report
+    assert "# Three-way trust reconciliation: IOLTA ****1234" in report
     assert "As of 2026-07-31." in report
     assert "| Bank closing balance | $87,421.50 |" in report
     assert "| Firm trust journal | $87,421.50 |" in report
